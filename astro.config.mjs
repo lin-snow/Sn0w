@@ -1,5 +1,9 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
+import sharp from "sharp";
 
 // Wrap `:::gallery` blocks in a grid while keeping their child image nodes in
 // the Markdown AST, so Astro still hashes, sizes, and lazy-loads every image.
@@ -52,23 +56,66 @@ const gallery = {
   },
 };
 
+const WIDTHS = [480, 640, 960, 1280];
+const CONTENT_ROOT = fileURLToPath(new URL("./src/content", import.meta.url));
+const IMAGE_FILE = /\.(?:avif|gif|jpe?g|png|webp)$/i;
+
+// Astro sizes a Markdown image by its intrinsic width, so a 4032px photo makes
+// it emit a 4032w file that ends up as both `src` and the largest srcset entry.
+// Nothing reads wider than the breakpoint set, so record which sources are
+// wider than the cap and clamp those to it below.
+const oversized = new Set(
+  (
+    await Promise.all(
+      readdirSync(CONTENT_ROOT, { recursive: true })
+        .filter((name) => IMAGE_FILE.test(name))
+        .map(async (name) => {
+          const file = path.join(CONTENT_ROOT, name);
+          try {
+            const { width } = await sharp(file).metadata();
+            return width > WIDTHS.at(-1) ? file : undefined;
+          } catch {
+            return undefined;
+          }
+        }),
+    )
+  ).filter((file) => file !== undefined),
+);
+
 // Markdown images cannot take a `sizes` prop, and Astro's default `100vw`
 // makes a wide desktop ask for the full-resolution original. The column is
 // `.shell`'s 60ch inside 16px of page padding, so state that instead.
-const imageSizes = {
-  name: "sn0w-image-sizes",
-  image(node, ctx) {
-    const sizes =
-      node.data?.hProperties?.sizes ??
-      "(min-width: 60ch) 60ch, calc(100vw - 32px)";
-    ctx.setProperty(node, "data", {
-      ...node.data,
-      hProperties: {
-        ...node.data?.hProperties,
-        sizes,
-      },
-    });
-  },
+// The plugin factory sees `fileURL`; that ties each image to its source file so
+// oversized photos can be pinched to 1280w (explicit `widths` keeps the
+// generated candidates at 480–1280 instead of the intrinsic width and 2x it).
+const imageSizes = (context) => {
+  const dir = context.fileURL
+    ? path.dirname(fileURLToPath(context.fileURL))
+    : undefined;
+  return {
+    name: "sn0w-image-sizes",
+    image(node, ctx) {
+      const properties = { ...node.data?.hProperties };
+      properties.sizes ??= "(min-width: 60ch) 60ch, calc(100vw - 32px)";
+      if (dir && properties.width === undefined) {
+        let file = node.url;
+        try {
+          file = decodeURI(file);
+        } catch {}
+        if (oversized.has(path.join(dir, file))) {
+          // `widths` cannot travel through Markdown attributes (hast stringifies
+          // arrays), but `constrained` derives its candidates from this width:
+          // [width, 2 * width, ...breakpoints] capped at 2 * width. 640 renders
+          // wider than the 60ch column ever gets and tops the set out at 1280.
+          properties.width = WIDTHS.at(-1) / 2;
+        }
+      }
+      ctx.setProperty(node, "data", {
+        ...node.data,
+        hProperties: properties,
+      });
+    },
+  };
 };
 
 // Shiki themes pick token colours for their own background. On the site's
@@ -159,13 +206,14 @@ export default defineConfig({
       transformers: [codeContrast],
     },
   },
-  // Sharp at build time: every Markdown image becomes a srcset capped at 1280w
-  // instead of shipping the original 4000px screenshot. `constrained` keeps
-  // small images at their natural size; `full-width` would upscale them.
   image: {
     layout: "constrained",
-    breakpoints: [480, 640, 960, 1280],
+    breakpoints: WIDTHS,
     responsiveStyles: true,
+    // Markdown images are nearly all photographs and screenshots; 80 is
+    // needlessly generous at 1280w. 72 saves ~15% per file with no visible
+    // difference, and every other format keeps its default.
+    service: { config: { webp: { quality: 72 } } },
   },
   // Hover-prefetch internal links: no client router, just a warmer next page.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },

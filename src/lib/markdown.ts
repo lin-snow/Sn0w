@@ -21,7 +21,10 @@ export async function rewriteMarkdownImages(
   for (const [, file] of body.matchAll(IMAGE_LINK)) {
     const image = images[`/src/content/posts/${id}/${file}`];
     if (!image) continue;
-    const { src } = await getImage({ src: image, width: 1280 });
+    // `widths` is the whole candidate set: `constrained` would otherwise add a
+    // 2560w entry and the build would emit it, although the corpus only links
+    // the 1280 file.
+    const { src } = await getImage({ src: image, width: 1280, widths: [1280] });
     urls.set(file, site ? new URL(src, site).href : src);
   }
   return body.replace(IMAGE_LINK, (match, file: string) => {

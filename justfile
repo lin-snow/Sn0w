@@ -19,7 +19,7 @@ dev:
     bun run dev
 alias d := dev
 
-# Type-check .astro and .ts files.
+# Type-check .astro and .ts files (astro sync + tsc).
 check:
     bun run check
 alias c := check

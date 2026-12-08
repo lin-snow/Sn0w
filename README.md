@@ -4,21 +4,19 @@ L1nSn0w 的个人站点。
 
 ## 开发
 
-
 ```bash
 bun install
 bun run dev
 ```
 
 ```bash
-bun run check         # astro check
+bun run check         # astro sync + tsc
 bun run format        # prettier --write .
 bun run format:check  # prettier --check .
 bun run test          # 内容发布规则测试
 bun run build         # astro build → dist/
 bun run preview       # 预览 dist/
 ```
-
 
 ## 部署
 

@@ -1,4 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/**/*"]
+  "include": [".astro/types.d.ts", "src/**/*"],
+  // Type-check `.astro` files with `tsc` directly (TypeScript 7.1+ content
+  // mapper). Replaces the deprecated `astro check`.
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
 }

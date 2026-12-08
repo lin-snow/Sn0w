@@ -3,31 +3,28 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.4.5",
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.7",
-    "astro": "^7.4.7"
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "prettier": "^3.9.10",
+    "@astrojs/ts-content-mapper": "^0.2.0",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
-    "typescript": "^6.0.3",
-    "wrangler": "^4.158.0"
-  },
-  "overrides": {
-    "@emnapi/runtime": "1.11.3"
+    "typescript": "7.1.1-rc",
+    "wrangler": "^4.171.1"
   }
 }
