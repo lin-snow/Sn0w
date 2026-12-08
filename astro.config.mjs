@@ -56,14 +56,18 @@ const gallery = {
   },
 };
 
-const WIDTHS = [480, 640, 960, 1280];
+// 1280 is the widest the in-page column ever asks for; 1920 exists only so the
+// lightbox has something to show at 2x on a full-width dialog.
+const COLUMN_WIDTH = 1280;
+const ZOOM_WIDTH = 1920;
+const WIDTHS = [480, 640, 960, COLUMN_WIDTH, ZOOM_WIDTH];
 const CONTENT_ROOT = fileURLToPath(new URL("./src/content", import.meta.url));
 const IMAGE_FILE = /\.(?:avif|gif|jpe?g|png|webp)$/i;
 
 // Astro sizes a Markdown image by its intrinsic width, so a 4032px photo makes
 // it emit a 4032w file that ends up as both `src` and the largest srcset entry.
 // Nothing reads wider than the breakpoint set, so record which sources are
-// wider than the cap and clamp those to it below.
+// wider than the column cap and clamp those to it below.
 const oversized = new Set(
   (
     await Promise.all(
@@ -73,7 +77,7 @@ const oversized = new Set(
           const file = path.join(CONTENT_ROOT, name);
           try {
             const { width } = await sharp(file).metadata();
-            return width > WIDTHS.at(-1) ? file : undefined;
+            return width > COLUMN_WIDTH ? file : undefined;
           } catch {
             return undefined;
           }
@@ -86,8 +90,8 @@ const oversized = new Set(
 // makes a wide desktop ask for the full-resolution original. The column is
 // `.shell`'s 60ch inside 16px of page padding, so state that instead.
 // The plugin factory sees `fileURL`; that ties each image to its source file so
-// oversized photos can be pinched to 1280w (explicit `widths` keeps the
-// generated candidates at 480–1280 instead of the intrinsic width and 2x it).
+// oversized photos can be pinched to the breakpoint set instead of their own
+// intrinsic width (and 2x it).
 const imageSizes = (context) => {
   const dir = context.fileURL
     ? path.dirname(fileURLToPath(context.fileURL))
@@ -105,9 +109,10 @@ const imageSizes = (context) => {
         if (oversized.has(path.join(dir, file))) {
           // `widths` cannot travel through Markdown attributes (hast stringifies
           // arrays), but `constrained` derives its candidates from this width:
-          // [width, 2 * width, ...breakpoints] capped at 2 * width. 640 renders
-          // wider than the 60ch column ever gets and tops the set out at 1280.
-          properties.width = WIDTHS.at(-1) / 2;
+          // [width, 2 * width, ...breakpoints] capped at 2 * width. Half the
+          // zoom width tops the set out at 1920, and the declared `sizes` keeps
+          // the page itself picking 640/1280.
+          properties.width = ZOOM_WIDTH / 2;
         }
       }
       ctx.setProperty(node, "data", {
