@@ -1,0 +1,45 @@
+---
+import { MAN_LINE_PARTS, MAN_PARTS } from "../lib/man";
+---
+
+<span class="st-walk" data-man-stage>
+  <i
+    role="img"
+    aria-label="A small drawing of a man, sitting on the line beside the date and swinging his legs"
+  >
+    <svg
+      class="st-man-art"
+      data-man-art
+      viewBox="0 -72 1 112"
+      aria-hidden="true"
+    >
+      <clipPath id="man-above">
+        <rect x="-50" y="-80" width="4000" height="80"></rect>
+      </clipPath>
+      <g data-man>
+        {MAN_PARTS.map((part) => (
+          <path
+            data-part={part}
+            data-line={MAN_LINE_PARTS.has(part) ? "" : undefined}
+          />
+        ))}
+      </g>
+      <g data-visit clip-path="url(#man-above)">
+        {Array.from({ length: 9 }, (_, index) => (
+          <path data-bit={index} />
+        ))}
+      </g>
+    </svg>
+  </i>
+  <span class="st-slot">
+    <time class="st-date" data-man-date style="visibility: hidden"></time>
+  </span>
+</span>
+
+<script>
+  import { mountMan } from "../lib/man";
+
+  document
+    .querySelectorAll<HTMLElement>("[data-man-stage]")
+    .forEach((stage) => mountMan(stage));
+</script>

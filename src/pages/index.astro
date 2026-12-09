@@ -6,6 +6,7 @@ import { site } from "../config";
 import { sitePath } from "../lib/paths";
 import { absoluteUrl } from "../lib/urls";
 import HomeIntro from "../components/HomeIntro.astro";
+import ManOverlay from "../components/ManOverlay.astro";
 
 const resolve = (href: string) =>
   href.startsWith("/") && !href.startsWith("//") ? sitePath(href) : href;
@@ -54,19 +55,23 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <div class="home">
-    <h1 class="home-title">
-      <span class="home-name">I'm&nbsp;</span>
-      <span class="home-name">{site.name}</span>
-      <span class="home-avatar" aria-hidden="true">
-        <img
-          src={sitePath("avatar.png")}
-          alt=""
-          width="28"
-          height="28"
-          decoding="async"
-        />
-      </span>
-    </h1>
+    <header class="st-head">
+      <span class="st-rule" aria-hidden="true"></span>
+      <h1>
+        <span class="home-name">I'm&nbsp;</span>
+        <span class="home-name">{site.name}</span>
+        <span class="home-avatar" aria-hidden="true">
+          <img
+            src={sitePath("avatar.png")}
+            alt=""
+            width="28"
+            height="28"
+            decoding="async"
+          />
+        </span>
+      </h1>
+      <ManOverlay />
+    </header>
     <div class="intro">
       <HomeIntro />
     </div>

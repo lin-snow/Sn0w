@@ -247,7 +247,8 @@ h1,
   height: 28px;
   image-rendering: pixelated;
 }
-.home-title:hover .home-avatar {
+.home-title:hover .home-avatar,
+.st-head h1:hover .home-avatar {
   width: 38px;
   padding-left: 10px;
   opacity: 1;
@@ -255,6 +256,132 @@ h1,
 
 .home-name {
   font-weight: 600;
+}
+/* The header is the little man's stage: the title sits on the left, the date
+   on the right, and the rule beneath them is the line he walks. */
+.st-head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  min-height: 28px;
+  margin: 0 0 12px;
+}
+.st-head h1 {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+}
+.st-rule {
+  position: absolute;
+  right: 0;
+  bottom: -0.6875rem;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+.st-walk {
+  display: flex;
+  flex: 1 1;
+  align-items: baseline;
+  align-self: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+.st-walk i {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+.st-man-art {
+  position: absolute;
+  top: -72px;
+  left: 0;
+  height: 112px;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+  color: color-mix(in oklab, var(--fg) 82%, var(--bg));
+  --walk-paper: var(--bg);
+}
+.st-man-art path {
+  fill: var(--walk-paper, var(--bg));
+  stroke: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-man-art path[data-part$="~"] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+}
+.st-man-art path[data-part="head"] {
+  stroke: currentColor;
+  stroke-width: 1.05;
+}
+.st-man-art path[data-part="nearArm"],
+.st-man-art path[data-part="nearArm^"] {
+  stroke: currentColor;
+  stroke-width: 0.9;
+}
+.st-man-art path[data-part="hair"] {
+  fill: currentColor;
+}
+.st-man-art path[data-line] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+}
+.st-man-art path[data-part^="eye"] {
+  stroke-width: 1.15;
+}
+.st-man-art path[data-part="pencil"] {
+  stroke-width: 1.1;
+}
+.st-man-art [data-visit] path {
+  fill: var(--walk-paper, var(--bg));
+  stroke: color-mix(in oklab, var(--fg) 55%, var(--bg));
+  stroke-width: 0.8;
+}
+.st-man-art [data-visit] path[data-line] {
+  fill: none;
+}
+.st-slot {
+  display: flex;
+  flex: 1 1;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+  overflow-x: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade, 0px)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade, 0px)),
+    transparent 100%
+  );
+}
+.st-date {
+  flex: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform-origin: 0 100%;
+  will-change: transform;
 }
 .intro p {
   margin: 0 0 16px;
